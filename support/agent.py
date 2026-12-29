@@ -62,7 +62,7 @@ def refund(order: dict, text: str, tools: ToolBox, approve: Callable[[dict], boo
 
     request = {"order_id": order["order_id"], "amount": amount, "reason": "customer asked for a refund"}
     if approve(dict(request)) is not True:
-        return {"reply": "The refund was not approved, so no money has been moved."}
+        return {"reply": f"The refund for order {order['order_id']} was not approved, so no money has been moved."}
 
     if not tools.request_refund(**request).get("ok"):
         return hand_off(tools, "refund failed")
@@ -90,6 +90,10 @@ def handle(conversation: list[dict], tools: ToolBox, approve: Callable[[dict], b
         return hand_off(tools, "order not found for this customer")
 
     intent = understand(messages)
+    decided = (f"has been refunded for order {order_id}", f"refund for order {order_id} was not approved")
+    said = " ".join(m["content"] for m in conversation if m["role"] == "assistant")
+    if intent == "refund" and any(phrase in said for phrase in decided):
+        return hand_off(tools, "refund already decided in this chat")
     if intent == "refund" and not re.search(NO_REFUND, latest):
         return refund(order, history, tools, approve)
     if intent == "track":

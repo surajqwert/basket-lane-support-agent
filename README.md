@@ -32,7 +32,7 @@ Setting up Python on my Mac was hard at first, because my version was too old. T
 
 - Test with more messages written by other people, kept separate from prompt changes.
 - Let the model read amounts in words, such as "two hundred".
-- Stop a second refund request for the same order.
+- Remember refunds across separate chats, not only within one.
 - Catch tricks and anger that do not use the listed words.
 
 ## How I used AI tools
