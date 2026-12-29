@@ -36,7 +36,10 @@ def use_keywords(messages: list[str]) -> str:
 
 
 def understand(messages: list[str]) -> str:
+    """Judge the latest message alone; use earlier ones only if it is just an order id."""
+    only_id = re.fullmatch(r"\W*BL-\d{5}\W*", messages[-1], re.IGNORECASE)
+    relevant = messages if only_id else messages[-1:]
     try:
-        return ask_model(messages)
+        return ask_model(relevant)
     except (OSError, ValueError, KeyError, IndexError):
-        return use_keywords(messages)
+        return use_keywords(relevant)
